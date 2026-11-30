@@ -97,6 +97,7 @@ public class ScoreManager : MonoBehaviour
     {
         gameIsRunning = false;
         gameoverScreen.SetActive(true);
+        PlayerController.instance.isAlive = false;
     }
     public void VictoriaScreen()
     {
@@ -104,7 +105,7 @@ public class ScoreManager : MonoBehaviour
         victoriaScreen.SetActive(true);
         puntajeFinalText.text = "Puntaje final: " + puntaje;
         tiempoFinalText.text = "Tiempo restante: " + timeLeft;
-
+        PlayerController.instance.isAlive = false;
     }
     public void AddTime()
     {

@@ -23,13 +23,21 @@ public class PlayerController : MonoBehaviour
 
     private Rigidbody rb;
     private Vector3 moveInput;
-    private bool isGrounded, isAlive = true;
+    public bool isGrounded, isAlive = true;
+
+    public static PlayerController instance;
+
+
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
         vidasText.text = "Vidas restantes: " + vidas;
 
+        if (instance == null)
+        {
+            instance = this;
+        }
     }
 
     private void Update()
