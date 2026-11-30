@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.SocialPlatforms.Impl;
@@ -14,20 +16,25 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Transform groundCheck;
     [SerializeField] private float groundCheckRadius = 0.2f;
     [SerializeField] private LayerMask groundMask;
+    [SerializeField] private int vidas = 3;
+    [SerializeField] Transform checkpoint;
     [SerializeField] Animator animator;
+    [SerializeField] TextMeshProUGUI vidasText;
 
     private Rigidbody rb;
     private Vector3 moveInput;
-    private bool jumpRequested;
-    private bool isGrounded;
+    private bool isGrounded, isAlive = true;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        vidasText.text = "Vidas restantes: " + vidas;
+
     }
 
     private void Update()
     {
+        if (!isAlive) return;
         float horizontal = Input.GetAxisRaw("Horizontal");
         float vertical = Input.GetAxisRaw("Vertical");
 
@@ -53,6 +60,7 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (!isAlive) return;
         CheckGrounded();
         Move();
     }
@@ -117,24 +125,45 @@ public class PlayerController : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         Debug.Log("Objeto recolectado:" + other.gameObject.name);
-        other.gameObject.SetActive(false);
         if (other.CompareTag("WorldLimit"))
         {
-            ScoreManager.instance.ReloadScene();
+            // ScoreManager.instance.ReloadScene();
+            vidas--;
+            vidasText.text = "Vidas restantes: " + vidas;
+            if (vidas <= 0)
+            {
+                ScoreManager.instance.GameOverScreen();
+                isAlive = false;
+            }
+            rb.linearVelocity = Vector3.zero;
+            transform.position = checkpoint.position;
+        }
+        if (other.CompareTag("Checkpoint"))
+        {
+            checkpoint = other.transform;
         }
         if (other.CompareTag("Coleccionable"))
         {
             ScoreManager.instance.ColeccionableNormal();
+            other.gameObject.SetActive(false);
         }
         if (other.CompareTag("ItemEspecial"))
         {
             ScoreManager.instance.ColeccionableEspecial();
+            other.gameObject.SetActive(false);
         }
         if (other.CompareTag("ItemTrampa"))
         {
             ScoreManager.instance.ColeccionableTrampa();
+            other.gameObject.SetActive(false);
+        }
+        if (other.CompareTag("Time"))
+        {
+            ScoreManager.instance.AddTime();
+            other.gameObject.SetActive(false);
         }
 
     }
+
 
 }

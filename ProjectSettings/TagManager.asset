@@ -8,6 +8,9 @@ TagManager:
   - ItemEspecial
   - ItemTrampa
   - WorldLimit
+  - Plataforma
+  - Checkpoint
+  - Time
   layers:
   - Default
   - TransparentFX
